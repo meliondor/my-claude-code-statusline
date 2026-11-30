@@ -2,7 +2,7 @@
 
 A status line for Claude Code (the CLI, the desktop app's Code tab and the IDE extensions) in a single Python
 file. It does not work in the Claude chat app, which has no status line.
-Standard library only, no `jq`, same output on macOS, Linux and Windows.
+Standard library only, no `jq`. Tested on macOS and Windows; Linux support is experimental (untested).
 
 ```
 🤖 Opus · high | 📂 ~/project | Context: 42% | 5h: 18% (21:16) | Week: 71% (Wed 14:06) | Fable: 85%
@@ -90,7 +90,8 @@ On Windows `python3` is often only a Microsoft Store shortcut, so these steps us
 
 7. Close Claude Code and start it again. The status line appears under the input box.
 
-If you run Claude Code inside WSL, follow the Linux guide inside your WSL terminal instead.
+If you run Claude Code inside WSL, follow the Linux guide inside your WSL terminal instead (experimental, see
+below).
 
 ### macOS
 
@@ -145,9 +146,11 @@ If you run Claude Code inside WSL, follow the Linux guide inside your WSL termin
 
 6. Close Claude Code and start it again. The status line appears under the input box.
 
-### Linux
+### Linux (experimental)
 
-The settings block is the same as on macOS; only installing Python and editing the file differ.
+Not tested on Linux yet. The script uses the same code paths as on macOS, so it is expected to work; please
+open an issue if it does not. The settings block is the same as on macOS; only installing Python and editing
+the file differ.
 
 1. Open a terminal.
 2. Check Python:
@@ -231,8 +234,8 @@ python3 -m unittest -v
 ## Türkçe özet
 
 Claude Code (terminal, masaüstü uygulamasının Code sekmesi ve IDE eklentileri) için tek dosyalık, yalnız Python
-standart kitaplığıyla çalışan durum satırı; Claude sohbet uygulamasında çalışmaz. macOS, Linux ve Windows'ta
-aynı çıktıyı verir. İlk satırda model ve efor, klasör, bağlam yüzdesi, 5 saatlik ve haftalık kullanım
+standart kitaplığıyla çalışan durum satırı; Claude sohbet uygulamasında çalışmaz. macOS ve Windows'ta
+denendi; Linux desteği deneyseldir (henüz denenmedi). İlk satırda model ve efor, klasör, bağlam yüzdesi, 5 saatlik ve haftalık kullanım
 (sıfırlanma zamanıyla) ve planınızda varsa modele özel haftalık kullanım; altında çalışan alt ajanlar ve
 (deneysel) `codex exec` işleri görünür.
 
@@ -241,7 +244,7 @@ haftalık sınırı vardır. Claude Code bu sayıyı durum satırına vermez; be
 `claude -p /usage` çalıştırıp Claude Code'un kendi kullanım raporundan okur (model çağrısı yapmaz) ve satırın
 sonunda `Fable: 85%` gibi gösterir. Durum satırı bunu beklemez; bir saatten eski sonuç gösterilmez.
 
-**Kurulum:** "Install" bölümünde Windows, macOS ve Linux için ayrı, adım adım rehber var (yaklaşık beş
+**Kurulum:** "Install" bölümünde Windows, macOS ve (deneysel) Linux için ayrı, adım adım rehber var (yaklaşık beş
 dakika): Python'u denetle, `statusline.py`'yi `.claude` klasörüne indir, `settings.json`'a bloğu ekle, Claude
 Code'u yeniden başlat. Windows'ta rehberdeki PowerShell komutu Python'un ve betiğin tam yolunu kendisi doldurur,
 çünkü orada `python3` çoğu zaman yalnız Microsoft Store kısayoludur. Türkçe metin için `CLAUDE_STATUSLINE_LANG=tr`, renksiz çıktı için `NO_COLOR=1`. Betik yalnız `~/.claude/statusline/` klasörüne yazar ve kendisi ağa çıkmaz; kullanım sayıları için çalıştırdığı `claude -p /usage` ise Claude Code'un kendi komutudur ve Anthropic'e bağlanır. `claude` yalnız mutlak `PATH` girdilerinde aranır, `ps` yalnız geçerli kullanıcının işlemlerini listeler.
