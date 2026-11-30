@@ -21,7 +21,18 @@ Claude Code only reports its name at the end.
 
 ## Install
 
-Each guide below takes about five minutes and assumes nothing beyond a working Claude Code. You will:
+### What you need
+
+| | Needed? | Notes |
+| --- | --- | --- |
+| **Claude Code** | Yes | Already installed and signed in. If not, follow the official guide: https://code.claude.com/docs/en/setup |
+| **Python 3.9 or later** | Yes | The status line is a Python script. Each guide below shows how to check for Python and how to install it. |
+| **Git** | No | You download one file; no cloning. (On Windows, Claude Code works with or without Git for Windows.) |
+| **Anything else** | No | No `jq`, no `pip install`, no extra packages. An internet connection is needed once, to download the file. |
+
+You also need a terminal (a window where you type commands). Each guide says how to open it.
+
+Pick the guide for your system below; each takes about five minutes. You will:
 
 1. check that Python 3.9 or later is installed,
 2. download `statusline.py` into your `.claude` folder,
@@ -245,7 +256,8 @@ haftalık sınırı vardır. Claude Code bu sayıyı durum satırına vermez; be
 `claude -p /usage` çalıştırıp Claude Code'un kendi kullanım raporundan okur (model çağrısı yapmaz) ve satırın
 sonunda `Fable: 85%` gibi gösterir. Durum satırı bunu beklemez; bir saatten eski sonuç gösterilmez.
 
-**Kurulum:** "Install" bölümünde Windows, macOS ve (deneysel) Linux için ayrı, adım adım rehber var (yaklaşık beş
+**Gerekenler:** Claude Code (kurulu ve oturum açık) ve Python 3.9 ya da üstü. Git gerekmez, başka paket de
+gerekmez; yalnız dosyayı bir kez indirmek için internet. **Kurulum:** "Install" bölümünde Windows, macOS ve (deneysel) Linux için ayrı, adım adım rehber var (yaklaşık beş
 dakika): Python'u denetle, `statusline.py`'yi `.claude` klasörüne indir, `settings.json`'a bloğu ekle, Claude
 Code'u yeniden başlat. Windows'ta komutlar Python başlatıcısı `py` ile çalışır (orada `python3` çoğu zaman
 yalnız Microsoft Store kısayoludur); rehberdeki PowerShell komutu betiğin tam yolunu kendisi doldurur ve ayar
