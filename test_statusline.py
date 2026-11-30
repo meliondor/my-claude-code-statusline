@@ -469,10 +469,12 @@ class CodexTests(unittest.TestCase):
 
     def test_ps_lists_only_current_user(self):
         result = subprocess.CompletedProcess([], 0, stdout='1 00:01 x')
+        # os.getuid does not exist on Windows: a fixed uid tests the POSIX path on every platform.
         with unittest.mock.patch('statusline.os.name', 'posix'), \
+                unittest.mock.patch('statusline.os.getuid', return_value=501, create=True), \
                 unittest.mock.patch('statusline.subprocess.run', return_value=result) as run:
             self.assertEqual(statusline.read_ps(), '1 00:01 x')
-        self.assertEqual(run.call_args[0][0], ['ps', '-U', str(os.getuid()), '-o', 'pid=,etime=,args='])
+        self.assertEqual(run.call_args[0][0], ['ps', '-U', '501', '-o', 'pid=,etime=,args='])
         self.assertEqual(run.call_args[1]['timeout'], 1)
 
     def test_readers_fail_quietly(self):
@@ -565,7 +567,8 @@ class UsageTests(TempHome):
                 unittest.mock.patch('statusline.subprocess.run', return_value=result) as run:
             statusline.refresh_usage()
         command = run.call_args[0][0]
-        self.assertEqual(command[:3], ['/usr/bin/claude', '-p', '/usage'])
+        # refresh_usage makes the path absolute (on Windows it gains a drive letter).
+        self.assertEqual(command[:3], [os.path.abspath('/usr/bin/claude'), '-p', '/usage'])
         self.assertEqual(run.call_args[1]['timeout'], statusline.USAGE_TIMEOUT)
         cache = json.loads((self.state / 'usage.json').read_text())
         self.assertEqual(cache['limits'][0]['name'], 'Fable')
