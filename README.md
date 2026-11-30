@@ -208,6 +208,20 @@ Run the download step of your guide again. Your settings stay as they are.
 | `CLAUDE_STATUSLINE_LANG=tr` | Turkish labels (`Bağlam`, `Hafta`, `2 ajan`, `6 dk`). Default is English. |
 | `NO_COLOR=1` | No colors or other escape codes. |
 
+To turn one on, add an `"env"` entry to the same `settings.json` (next to `"statusLine"`, with a comma between
+them) and restart Claude Code:
+
+```json
+"env": {
+  "CLAUDE_STATUSLINE_LANG": "tr"
+}
+```
+
+## Uninstall
+
+Remove the `"statusLine"` entry and the `statusline.py` hook entries from `settings.json`, then delete
+`statusline.py` and the `statusline` folder from your `.claude` folder. Restart Claude Code.
+
 ## Model-specific weekly limit
 
 Claude Code does not pass this number to status lines. Every 5 minutes the script starts
@@ -261,4 +275,4 @@ gerekmez; yalnız dosyayı bir kez indirmek için internet. **Kurulum:** "Instal
 dakika): Python'u denetle, `statusline.py`'yi `.claude` klasörüne indir, `settings.json`'a bloğu ekle, Claude
 Code'u yeniden başlat. Windows'ta komutlar Python başlatıcısı `py` ile çalışır (orada `python3` çoğu zaman
 yalnız Microsoft Store kısayoludur); rehberdeki PowerShell komutu betiğin tam yolunu kendisi doldurur ve ayar
-Claude Code komutu Git Bash'le de PowerShell'le de çalıştırsa çalışır. Türkçe metin için `CLAUDE_STATUSLINE_LANG=tr`, renksiz çıktı için `NO_COLOR=1`. Betik yalnız `~/.claude/statusline/` klasörüne yazar ve kendisi ağa çıkmaz; kullanım sayıları için çalıştırdığı `claude -p /usage` ise Claude Code'un kendi komutudur ve Anthropic'e bağlanır. `claude` yalnız mutlak `PATH` girdilerinde aranır, `ps` yalnız geçerli kullanıcının işlemlerini listeler.
+Claude Code komutu Git Bash'le de PowerShell'le de çalıştırsa çalışır. Türkçe metin için `settings.json`'a `"env": {"CLAUDE_STATUSLINE_LANG": "tr"}` ekleyin (renksiz çıktı için `"NO_COLOR": "1"`). Betik yalnız `~/.claude/statusline/` klasörüne yazar ve kendisi ağa çıkmaz; kullanım sayıları için çalıştırdığı `claude -p /usage` ise Claude Code'un kendi komutudur ve Anthropic'e bağlanır. `claude` yalnız mutlak `PATH` girdilerinde aranır, `ps` yalnız geçerli kullanıcının işlemlerini listeler.
