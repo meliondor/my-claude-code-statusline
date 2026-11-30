@@ -1,6 +1,7 @@
-# my-claude-statusline
+# my-claude-code-statusline
 
-A status line for Claude Code in a single Python file.
+A status line for Claude Code (the CLI, the desktop app's Code tab and the IDE extensions) in a single Python
+file. It does not work in the Claude chat app, which has no status line.
 Standard library only, no `jq`, same output on macOS, Linux and Windows.
 
 ```
@@ -20,8 +21,104 @@ Claude Code only reports its name at the end.
 
 ## Install
 
-1. Copy `statusline.py` to `~/.claude/statusline.py` (any path works; adjust the commands below).
-2. Add this to `~/.claude/settings.json` (merge with what is already there):
+Each guide below takes about five minutes and assumes nothing beyond a working Claude Code. You will:
+
+1. check that Python 3.9 or later is installed,
+2. download `statusline.py` into your `.claude` folder,
+3. add the status line to Claude Code's `settings.json`,
+4. restart Claude Code.
+
+**If `settings.json` already has content:** do not paste a second pair of outer `{ }`. Add the `"statusLine"` and
+`"hooks"` entries inside the existing outer braces, with a comma after the entry before them. If the file already
+has a `"hooks"` section, add these events inside it (if an event such as `"Stop"` already exists, add the new
+`{"hooks": [...]}` item to its list). The last step of each guide checks that the file is still valid.
+
+The `"hooks"` part is only needed for the agent lines; without it you get line 1 only.
+
+### Windows
+
+On Windows `python3` is often only a Microsoft Store shortcut, so these steps use the full path to Python.
+
+1. Open **PowerShell** (Start menu, type `PowerShell`, press Enter).
+2. Check Python:
+
+   ```powershell
+   py -3 --version
+   ```
+
+   If it prints `Python 3.9` or later, go on. If it fails, install Python with
+   `winget install Python.Python.3.13` (or the installer from python.org with its default options), close and
+   reopen PowerShell and run the check again.
+3. Download the script:
+
+   ```powershell
+   New-Item -ItemType Directory -Force "$HOME\.claude" | Out-Null
+   Invoke-WebRequest "https://raw.githubusercontent.com/meliondor/my-claude-code-statusline/main/statusline.py" -OutFile "$HOME\.claude\statusline.py"
+   ```
+
+4. Print your settings block. It fills in the full paths to Python and to the script for you:
+
+   ```powershell
+   $py = (py -3 -c "import sys; print(sys.executable)").Replace('\', '/')
+   $sl = "$HOME\.claude\statusline.py".Replace('\', '/')
+   $run = "`"$py`" `"$sl`""
+   $hook = @{ type = 'command'; command = "$run hook"; timeout = 5 }
+   @{
+     statusLine = @{ type = 'command'; command = $run; refreshInterval = 30 }
+     hooks = @{
+       SubagentStart = @(@{ hooks = @($hook) })
+       SubagentStop  = @(@{ hooks = @($hook) })
+       PostToolUse   = @(@{ matcher = 'Agent|Task'; hooks = @($hook) })
+       Stop          = @(@{ hooks = @($hook) })
+       SessionEnd    = @(@{ hooks = @(@{ type = 'command'; command = "$run hook"; timeout = 2 }) })
+     }
+   } | ConvertTo-Json -Depth 6
+   ```
+
+5. Open the settings file in Notepad (if it asks to create the file, choose **Yes**):
+
+   ```powershell
+   notepad "$HOME\.claude\settings.json"
+   ```
+
+   Copy the block that step 4 printed (from the first `{` to the last `}`) into the file, save and close Notepad.
+6. Check the file (it prints the settings back, or an error with a line number if something is off):
+
+   ```powershell
+   py -3 -m json.tool "$HOME\.claude\settings.json"
+   ```
+
+7. Close Claude Code and start it again. The status line appears under the input box.
+
+If you run Claude Code inside WSL, follow the Linux guide inside your WSL terminal instead.
+
+### macOS
+
+1. Open **Terminal** (press Cmd+Space, type `Terminal`, press Enter).
+2. Check Python:
+
+   ```sh
+   python3 --version
+   ```
+
+   If macOS asks to install the "command line developer tools", click **Install**, wait until it finishes and
+   run the check again. Any version from 3.9 on works.
+3. Download the script:
+
+   ```sh
+   mkdir -p ~/.claude
+   curl -fsSL "https://raw.githubusercontent.com/meliondor/my-claude-code-statusline/main/statusline.py" -o ~/.claude/statusline.py
+   ```
+
+4. Open the settings file in TextEdit:
+
+   ```sh
+   touch ~/.claude/settings.json
+   open -e ~/.claude/settings.json
+   ```
+
+   Paste this block and save. Type nothing by hand in TextEdit: it may turn `"` into curly quotes, which breaks
+   the file.
 
 ```json
 {
@@ -40,11 +137,54 @@ Claude Code only reports its name at the end.
 }
 ```
 
-The hooks are only needed for the agent lines; without them you get line 1 only. `refreshInterval` keeps the
-agent run times moving while Claude waits for background agents. On Windows use the full path to Python and
-to the script, for example `"C:/path/to/python.exe" "C:/path/to/statusline.py"`.
+5. Check the file (it prints the settings back, or an error with a line number if something is off):
 
-3. Start a new Claude Code session.
+   ```sh
+   python3 -m json.tool ~/.claude/settings.json
+   ```
+
+6. Close Claude Code and start it again. The status line appears under the input box.
+
+### Linux
+
+The settings block is the same as on macOS; only installing Python and editing the file differ.
+
+1. Open a terminal.
+2. Check Python:
+
+   ```sh
+   python3 --version
+   ```
+
+   If it is missing, install it: `sudo apt install python3` (Ubuntu, Debian) or `sudo dnf install python3`
+   (Fedora). Any version from 3.9 on works.
+3. Download the script:
+
+   ```sh
+   mkdir -p ~/.claude
+   curl -fsSL "https://raw.githubusercontent.com/meliondor/my-claude-code-statusline/main/statusline.py" -o ~/.claude/statusline.py
+   ```
+
+   If `curl` is missing, use `wget -O ~/.claude/statusline.py "https://raw.githubusercontent.com/meliondor/my-claude-code-statusline/main/statusline.py"`.
+4. Open the settings file:
+
+   ```sh
+   nano ~/.claude/settings.json
+   ```
+
+   Paste the block from the macOS guide (step 4) with Ctrl+Shift+V, save with Ctrl+O and Enter, exit with
+   Ctrl+X.
+5. Check the file:
+
+   ```sh
+   python3 -m json.tool ~/.claude/settings.json
+   ```
+
+6. Close Claude Code and start it again. The status line appears under the input box.
+
+### Updating
+
+Run the download step of your guide again. Your settings stay as they are.
 
 ## Options
 
@@ -90,8 +230,18 @@ python3 -m unittest -v
 
 ## Türkçe özet
 
-Claude Code için tek dosyalık, yalnız Python standart kitaplığıyla çalışan durum satırı. İlk satırda model ve
-efor, klasör, bağlam yüzdesi, 5 saatlik ve haftalık kullanım (sıfırlanma zamanıyla) ve varsa modele özel haftalık
-kullanım; altında çalışan alt ajanlar ve (deneysel) `codex exec` işleri görünür. Kurulum için yukarıdaki
-`settings.json` örneğini kullanın; Türkçe metin için `CLAUDE_STATUSLINE_LANG=tr`, renksiz çıktı için
-`NO_COLOR=1`. Betik yalnız `~/.claude/statusline/` klasörüne yazar ve kendisi ağa çıkmaz; kullanım sayıları için çalıştırdığı `claude -p /usage` ise Claude Code'un kendi komutudur ve Anthropic'e bağlanır. `claude` yalnız mutlak `PATH` girdilerinde aranır, `ps` yalnız geçerli kullanıcının işlemlerini listeler.
+Claude Code (terminal, masaüstü uygulamasının Code sekmesi ve IDE eklentileri) için tek dosyalık, yalnız Python
+standart kitaplığıyla çalışan durum satırı; Claude sohbet uygulamasında çalışmaz. macOS, Linux ve Windows'ta
+aynı çıktıyı verir. İlk satırda model ve efor, klasör, bağlam yüzdesi, 5 saatlik ve haftalık kullanım
+(sıfırlanma zamanıyla) ve planınızda varsa modele özel haftalık kullanım; altında çalışan alt ajanlar ve
+(deneysel) `codex exec` işleri görünür.
+
+**Modele özel haftalık limit (ör. Fable):** bazı planlarda bir modelin haftalık toplamdan ayrı, kendine ait bir
+haftalık sınırı vardır. Claude Code bu sayıyı durum satırına vermez; betik 5 dakikada bir arka planda
+`claude -p /usage` çalıştırıp Claude Code'un kendi kullanım raporundan okur (model çağrısı yapmaz) ve satırın
+sonunda `Fable: 85%` gibi gösterir. Durum satırı bunu beklemez; bir saatten eski sonuç gösterilmez.
+
+**Kurulum:** "Install" bölümünde Windows, macOS ve Linux için ayrı, adım adım rehber var (yaklaşık beş
+dakika): Python'u denetle, `statusline.py`'yi `.claude` klasörüne indir, `settings.json`'a bloğu ekle, Claude
+Code'u yeniden başlat. Windows'ta rehberdeki PowerShell komutu Python'un ve betiğin tam yolunu kendisi doldurur,
+çünkü orada `python3` çoğu zaman yalnız Microsoft Store kısayoludur. Türkçe metin için `CLAUDE_STATUSLINE_LANG=tr`, renksiz çıktı için `NO_COLOR=1`. Betik yalnız `~/.claude/statusline/` klasörüne yazar ve kendisi ağa çıkmaz; kullanım sayıları için çalıştırdığı `claude -p /usage` ise Claude Code'un kendi komutudur ve Anthropic'e bağlanır. `claude` yalnız mutlak `PATH` girdilerinde aranır, `ps` yalnız geçerli kullanıcının işlemlerini listeler.
