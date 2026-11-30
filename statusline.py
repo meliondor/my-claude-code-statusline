@@ -725,7 +725,7 @@ def usage_limits(now, refresh=True):
             attempt = path + '.attempt'  # last attempt: a failing refresh is not retried on every redraw
             if not os.path.exists(attempt) or now - os.path.getmtime(attempt) > USAGE_REFRESH:
                 ensure_state_dir()
-                with open(attempt, 'w', encoding='utf-8') as f:
+                with open(os.open(attempt, os.O_CREAT | os.O_TRUNC | os.O_WRONLY, 0o600), 'w', encoding='utf-8') as f:
                     f.write(str(now))
                 detach = ({'creationflags': subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP}
                           if os.name == 'nt' else {'start_new_session': True})

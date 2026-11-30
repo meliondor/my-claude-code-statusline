@@ -34,7 +34,8 @@ class TempHome(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.home = Path(tmp.name)
         self.env = {k: v for k, v in os.environ.items() if k not in ('NO_COLOR', 'CLAUDE_STATUSLINE_LANG')}
-        self.env.update(HOME=str(self.home), USERPROFILE=str(self.home), COLUMNS='200')
+        self.env.update(HOME=str(self.home), USERPROFILE=str(self.home), COLUMNS='200',
+                        PYTHONDONTWRITEBYTECODE='1')
         # A real `codex exec` running on this machine must not change the results: no codex on PATH.
         self.env['PATH'] = os.path.dirname(sys.executable)
         self.state = self.home / '.claude' / 'statusline'
@@ -539,6 +540,8 @@ class UsageTests(TempHome):
         self.assertEqual(args[0][1:], [str(SCRIPT), 'usage'])
         self.assertNotIn('shell', kwargs)
         self.assertEqual(kwargs['cwd'], str(self.state))
+        if os.name != 'nt':
+            self.assertEqual(stat.S_IMODE((self.state / 'usage.json.attempt').stat().st_mode), 0o600)
 
     def test_claude_lookup_ignores_relative_and_empty_path_entries(self):
         fake = self.home / 'rel'
