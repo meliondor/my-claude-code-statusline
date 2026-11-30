@@ -37,7 +37,9 @@ The `"hooks"` part is only needed for the agent lines; without it you get line 1
 
 ### Windows
 
-On Windows `python3` is often only a Microsoft Store shortcut, so these steps use the full path to Python.
+On Windows `python3` is often only a Microsoft Store shortcut, so these steps use `py`, the Python launcher that
+comes with Python from python.org or winget. The commands work whether Claude Code runs them through Git Bash or
+PowerShell.
 
 1. Open **PowerShell** (Start menu, type `PowerShell`, press Enter).
 2. Check Python:
@@ -56,12 +58,11 @@ On Windows `python3` is often only a Microsoft Store shortcut, so these steps us
    Invoke-WebRequest "https://raw.githubusercontent.com/meliondor/my-claude-code-statusline/main/statusline.py" -OutFile "$HOME\.claude\statusline.py"
    ```
 
-4. Print your settings block. It fills in the full paths to Python and to the script for you:
+4. Print your settings block. It fills in the full path to the script for you:
 
    ```powershell
-   $py = (py -3 -c "import sys; print(sys.executable)").Replace('\', '/')
    $sl = "$HOME\.claude\statusline.py".Replace('\', '/')
-   $run = "`"$py`" `"$sl`""
+   $run = "py -3 `"$sl`""
    $hook = @{ type = 'command'; command = "$run hook"; timeout = 5 }
    @{
      statusLine = @{ type = 'command'; command = $run; refreshInterval = 30 }
@@ -246,5 +247,6 @@ sonunda `Fable: 85%` gibi gösterir. Durum satırı bunu beklemez; bir saatten e
 
 **Kurulum:** "Install" bölümünde Windows, macOS ve (deneysel) Linux için ayrı, adım adım rehber var (yaklaşık beş
 dakika): Python'u denetle, `statusline.py`'yi `.claude` klasörüne indir, `settings.json`'a bloğu ekle, Claude
-Code'u yeniden başlat. Windows'ta rehberdeki PowerShell komutu Python'un ve betiğin tam yolunu kendisi doldurur,
-çünkü orada `python3` çoğu zaman yalnız Microsoft Store kısayoludur. Türkçe metin için `CLAUDE_STATUSLINE_LANG=tr`, renksiz çıktı için `NO_COLOR=1`. Betik yalnız `~/.claude/statusline/` klasörüne yazar ve kendisi ağa çıkmaz; kullanım sayıları için çalıştırdığı `claude -p /usage` ise Claude Code'un kendi komutudur ve Anthropic'e bağlanır. `claude` yalnız mutlak `PATH` girdilerinde aranır, `ps` yalnız geçerli kullanıcının işlemlerini listeler.
+Code'u yeniden başlat. Windows'ta komutlar Python başlatıcısı `py` ile çalışır (orada `python3` çoğu zaman
+yalnız Microsoft Store kısayoludur); rehberdeki PowerShell komutu betiğin tam yolunu kendisi doldurur ve ayar
+Claude Code komutu Git Bash'le de PowerShell'le de çalıştırsa çalışır. Türkçe metin için `CLAUDE_STATUSLINE_LANG=tr`, renksiz çıktı için `NO_COLOR=1`. Betik yalnız `~/.claude/statusline/` klasörüne yazar ve kendisi ağa çıkmaz; kullanım sayıları için çalıştırdığı `claude -p /usage` ise Claude Code'un kendi komutudur ve Anthropic'e bağlanır. `claude` yalnız mutlak `PATH` girdilerinde aranır, `ps` yalnız geçerli kullanıcının işlemlerini listeler.
